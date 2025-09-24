@@ -22,6 +22,8 @@ public class BulkUpload {
     @Column(nullable = false)
     private String fileName;
 
+    @Column(name = "file_path")
+    private String filePath;
 
     @Column(nullable = false)
     private Integer totalRecords;
