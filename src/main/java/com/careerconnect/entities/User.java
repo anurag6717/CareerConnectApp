@@ -65,8 +65,6 @@ public class User {
     @SQLRestriction("is_active = true")
     private List<Role> userRoles;
 
-    @Column(name = "is_logged_in")
-    private Boolean isLoggedIn = Boolean.FALSE;
 
     @Column(name = "profile_picture")
     private String profilePicture;

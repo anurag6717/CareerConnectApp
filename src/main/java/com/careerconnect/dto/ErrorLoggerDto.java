@@ -1,5 +1,6 @@
 package com.careerconnect.dto;
 
+
 import com.careerconnect.enums.HttpMethodEnum;
 import lombok.Data;
 
@@ -10,4 +11,3 @@ public class ErrorLoggerDto {
     private String message;
     private String body;
 }
-
