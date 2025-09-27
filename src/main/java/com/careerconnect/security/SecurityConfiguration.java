@@ -71,6 +71,4 @@ private final AuthTokenFilter jwtAuthFilter;
         return new AuditorAwareImpl();
     }
 
-
-
 }

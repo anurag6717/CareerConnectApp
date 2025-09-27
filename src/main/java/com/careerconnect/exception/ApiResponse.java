@@ -8,14 +8,11 @@ import java.time.LocalDateTime;
 
 @Data
 public class ApiResponse<T> {
-    @JsonFormat(pattern = "hh:mm:ss dd-MM-yyyy")
-    private LocalDateTime timestamp;
+
     private T data;
     private ApiError error;
 
-    public ApiResponse() {
-        this.timestamp = LocalDateTime.now();
-    }
+
     public ApiResponse(T data) {
         this();
         this.data = data;
@@ -25,7 +22,19 @@ public class ApiResponse<T> {
         this();
         this.error = error;
     }
+
+    public ApiResponse() {
+
+    }
+
     public static <T> ApiResponse<T> error(T data, String message, HttpStatus status) {
+        ApiError apiError = ApiError.builder()
+                .status(status)
+                .message(message)
+                .build();
+        return new ApiResponse<>(apiError);
+    }
+    public static <T> ApiResponse<T> error(String message, HttpStatus status) {
         ApiError apiError = ApiError.builder()
                 .status(status)
                 .message(message)
@@ -40,6 +49,5 @@ public class ApiResponse<T> {
                 .build();
         return new ApiResponse<>(apiError);
     }
-
 
 }

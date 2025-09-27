@@ -8,8 +8,10 @@ import com.careerconnect.repositories.RoleRepository;
 import com.careerconnect.repositories.UserRepository;
 import com.careerconnect.service.UserService;
 import jakarta.persistence.EntityExistsException;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +33,7 @@ public class UserServiceImpl implements UserService {
 
         Optional<User> checkUser = userRepository.findByEmailIgnoreCaseAndIsActiveTrue(user.getEmail());
         if (checkUser.isPresent()) {
-            throw new EntityExistsException("Email already exists");
+            throw new BadCredentialsException("Email already exists");
         }
 
         if (user.getPassword() != null) {
