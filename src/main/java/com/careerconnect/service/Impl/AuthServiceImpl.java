@@ -66,6 +66,7 @@ public class AuthServiceImpl implements AuthService {
                 new UsernamePasswordAuthenticationToken(loginRequestDto.getEmail(), loginRequestDto.getPassword())
         );
 
+
         UserDetailsImpl userDetails = (UserDetailsImpl) authenticate.getPrincipal();
 
         if (!authenticate.isAuthenticated()) {

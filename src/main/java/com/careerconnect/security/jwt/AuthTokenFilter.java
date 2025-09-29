@@ -29,7 +29,6 @@ public class AuthTokenFilter extends OncePerRequestFilter {
 
     private final JwtUtils jwtUtils;
     private final UserDetailsServiceImpl userDetailsService;
-    private final TokenStoreService tokenStoreService;
 
     @Autowired
     @Qualifier("handlerExceptionResolver")

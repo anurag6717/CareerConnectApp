@@ -32,13 +32,13 @@ private final AuthTokenFilter jwtAuthFilter;
     private UserDetailsServiceImpl userDetailsService;
     @Autowired
     private AuthEntryPointJwt authEntryPointJwt;
-    private String[] publicOpenRoutes ={"/auth/login","/auth/logout","/auth/token","/auth/verify-otp","/auth/generate-otp","/auth/signup","/swagger-ui/**","/swagger-ui.html",};
+    private String[] publicOpenRoutes ={"/auth/login","/auth/logout","/auth/token","/auth/verify-otp","/auth/generate-otp","/auth/signup","/swagger-ui/**","/swagger-ui.html"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
         httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(authEntryPointJwt))
                 .authorizeHttpRequests(authorize -> authorize
@@ -70,5 +70,4 @@ private final AuthTokenFilter jwtAuthFilter;
     public AuditorAware<Long> auditorAware()     {
         return new AuditorAwareImpl();
     }
-
 }
