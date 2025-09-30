@@ -66,7 +66,11 @@ public class JwtUtils {
 
     public Claims getAllClaimsFromToken(TokenType tokenType, String token) {
         JwtConfig.TokenConfig tokenConfig = jwtConfig.getTokenConfigByType(tokenType);
-        return Jwts.parser().verifyWith(getKey(tokenConfig.getSecret())).build().parseSignedClaims(token).getPayload();
+        return Jwts.parser()
+                .verifyWith(getKey(tokenConfig.getSecret()))
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 
     public Map<String, String> getClaimsFromToken(TokenType tokenType, String token) {

@@ -10,10 +10,7 @@ import java.util.Optional;
 
 @Repository
 public interface RoleRepository extends JpaRepository<Role, Long> {
-
-
     Optional<Role> findByNameAndIsActiveTrue(RoleType name);
-
 
     List<Role> findAllByNameInAndIsActiveTrue(List<String> names);
 

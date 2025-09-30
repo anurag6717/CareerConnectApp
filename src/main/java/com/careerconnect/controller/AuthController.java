@@ -13,11 +13,10 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Map;
 
 @RestController
@@ -31,11 +30,14 @@ public class AuthController {
     TokenStoreService tokenStoreService;
 
     @PostMapping("/signup")
-    public ResponseEntity<ApiResponse<LoginResponseDto>> signup(@Valid @RequestBody CreateUserDto createUserDto) {
-        LoginResponseDto login = authService.signUp(createUserDto);
-        ApiResponse<LoginResponseDto> apiResponse = new ApiResponse<>(login);
+    public ResponseEntity<ApiResponse<LoginResponseDto>> signup(
+            @RequestBody @Valid CreateUserDto createUserDto) {
+
+        LoginResponseDto loginResponseDto = authService.signUp(createUserDto);
+        ApiResponse<LoginResponseDto> apiResponse = new ApiResponse<>(loginResponseDto);
         return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
     }
+
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponseDto>> logIn(@RequestBody LoginRequestDto logInDto, HttpServletRequest request, HttpServletResponse response) {
 

@@ -22,8 +22,8 @@ public class BulkUpload {
     @Column(nullable = false)
     private String fileName;
 
-    @Column(name = "file_path")
-    private String filePath;
+    @Column(nullable = false)
+    private String originalFileName;
 
     @Column(nullable = false)
     private Integer totalRecords;
@@ -34,6 +34,8 @@ public class BulkUpload {
     @Column(nullable = false)
     private Integer errorCount;
 
+    @Column(columnDefinition = "TEXT")
+    private String errorDetails;
 
     @Enumerated(EnumType.STRING)
     private UploadStatus status;
@@ -44,5 +46,6 @@ public class BulkUpload {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "uploaded_by")
     private User uploadedBy;
+
 
 }

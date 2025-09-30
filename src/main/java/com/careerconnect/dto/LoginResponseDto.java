@@ -12,4 +12,5 @@ public class LoginResponseDto {
     private String firstName;
     private String lastName;
     private List<RoleResponseDto> role;
+
 }

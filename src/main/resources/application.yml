@@ -1,6 +1,7 @@
 server:
   port: ${SERVER_PORT}
 
+
 spring:
   mail:
     host: smtp.gmail.com
@@ -16,6 +17,9 @@ spring:
             required: true
   application:
     name: careerconnect
+  app:
+    upload:
+      profile-pic-dir: uploads
 
   datasource:
     url: ${DATABASE_URL}
@@ -53,8 +57,6 @@ app:
   file-upload:
     max-files: 10
 
-file:
-  upload-dir:
 
 jwt:
   refresh:

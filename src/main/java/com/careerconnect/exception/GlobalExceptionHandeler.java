@@ -11,6 +11,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.security.access.AccessDeniedException;
+
 
 @RestControllerAdvice
 @RequiredArgsConstructor
@@ -21,7 +23,7 @@ private final ApiLoggerService apiLoggerService;
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiResponse<Object>> handleBadCredentialException(BadCredentialsException exception) {
         ApiError apiError = ApiError.builder()
-                .status(HttpStatus.UNAUTHORIZED)
+                .status(HttpStatus.BAD_REQUEST)
                 .message(exception.getMessage())
                 .build();
         return new ResponseEntity<>(new ApiResponse<>(apiError), HttpStatus.UNAUTHORIZED);
@@ -35,6 +37,18 @@ private final ApiLoggerService apiLoggerService;
                 .build();
         return buildErrorResponseEntity(apiError);
     }
+
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Object>> handleAccessDeniedException(AccessDeniedException ex) {
+        ApiResponse<Object> response = ApiResponse.error(
+                "You do not have permission to perform this action",
+                HttpStatus.FORBIDDEN
+        );
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(response);
+    }
+
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiResponse<?>> handelAuthenticationException(AuthenticationException ex){
         ApiError apiError = ApiError.builder()
