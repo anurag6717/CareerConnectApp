@@ -80,7 +80,6 @@ public class AuthServiceImpl implements AuthService {
                 new UsernamePasswordAuthenticationToken(loginRequestDto.getEmail(), loginRequestDto.getPassword())
         );
 
-
         UserDetailsImpl userDetails = (UserDetailsImpl) authenticate.getPrincipal();
 
         if (!authenticate.isAuthenticated()) {
@@ -95,7 +94,6 @@ public class AuthServiceImpl implements AuthService {
         String accessToken = jwtUtils.generateToken(TokenType.ACCESS_TOKEN, userDetails.getEmail(), Map.of("id", UUID.randomUUID()));
 
         tokenStoreService.storeToken(accessToken, user.getId().toString(), jwtUtils.getAccessTokenExpiry());
-
 
         LoginResponseDto loginResponseDto = new LoginResponseDto();
         loginResponseDto.setAccessToken(accessToken);

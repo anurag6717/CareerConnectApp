@@ -112,7 +112,12 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByIdAndIsActiveTrue(loggedInUser.getId())
                 .orElseThrow(() -> new DataNotFoundException("User not found"));
 
+
+
         modelMapper.map(createUserDto, user);
+        if (user.getPassword() != null) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
 
         user = userRepository.save(user);
 
@@ -148,6 +153,9 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> new DataNotFoundException("User not found"));
         modelMapper.map(updateCreateUserDto, user);
+        if (user.getPassword() != null) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
         User save = userRepository.save(user);
         return modelMapper.map(user, UserResponseDto.class);
     }

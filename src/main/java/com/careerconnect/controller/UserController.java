@@ -1,30 +1,36 @@
 package com.careerconnect.controller;
-
 import com.careerconnect.dto.CreateUserDto;
 import com.careerconnect.dto.UserResponseDto;
 import com.careerconnect.exception.ApiResponse;
+import com.careerconnect.service.ExportService;
 import com.careerconnect.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
-
 
 @RestController
 @RequestMapping("/users")
 public class UserController {
     @Autowired
     private UserService userService;
+
+    @Autowired
+    ExportService exportService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/recruiters")
@@ -54,23 +60,6 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/recruiters")
-    public ResponseEntity<ApiResponse<List<UserResponseDto>>> getAllRecruiters(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id") String sortBy,
-            @RequestParam(defaultValue = "asc") String sortDir) {
-        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
-        Pageable pageable = PageRequest.of(page, size, sort);
-        Page<UserResponseDto> allRecruitersPage = userService.getAllRecruiters(pageable);
-
-        List<UserResponseDto> allRecruiters = allRecruitersPage.getContent();
-
-        ApiResponse<List<UserResponseDto>> apiResponse = new ApiResponse<>(allRecruiters);
-        return ResponseEntity.ok(apiResponse);
-    }
-
-    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Object>> deleteCandidate(@PathVariable Long id) {
         userService.delete(id);
@@ -95,20 +84,58 @@ public class UserController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/candidates")
-    public ResponseEntity<ApiResponse<List<UserResponseDto>>> getAllCandidates(
+    @GetMapping()
+    public ResponseEntity<ApiResponse<List<UserResponseDto>>> getUsersByType(
+            @RequestParam(value = "type", required = false) String type,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "id") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDir) {
-        Sort sort = sortDir.equalsIgnoreCase("desc") ? Sort.by(sortBy).descending() : Sort.by(sortBy).ascending();
+
+        Sort sort = sortDir.equalsIgnoreCase("desc") ?
+                Sort.by(sortBy).descending() :
+                Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
-        Page<UserResponseDto> allRecruitersPage = userService.getAllCandidates(pageable);
 
-        List<UserResponseDto> allRecruiters = allRecruitersPage.getContent();
+        List<UserResponseDto> users;
 
-        ApiResponse<List<UserResponseDto>> apiResponse = new ApiResponse<>(allRecruiters);
+        if ("recruiter".equalsIgnoreCase(type)) {
+            users = userService.getAllRecruiters(pageable).getContent();
+        } else if ("candidate".equalsIgnoreCase(type)) {
+            users = userService.getAllCandidates(pageable).getContent();
+        } else {
+            return ResponseEntity.badRequest()
+                    .body(ApiResponse.error("Invalid type. Please use 'recruiter' or 'candidate'.", HttpStatus.BAD_REQUEST));
+        }
+
+        ApiResponse<List<UserResponseDto>> apiResponse = new ApiResponse<>(users);
         return ResponseEntity.ok(apiResponse);
+    }
+
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/export/candidates")
+    public ResponseEntity<ByteArrayResource> exportCandidates() {
+        ByteArrayOutputStream outputStream = exportService.exportCandidatesToExcel();
+        ByteArrayResource resource = new ByteArrayResource(outputStream.toByteArray());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=candidates.xlsx")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(outputStream.size())
+                .body(resource);
+    }
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/export/recruiters")
+    public ResponseEntity<ByteArrayResource> exportRecruiters() {
+        ByteArrayOutputStream outputStream = exportService.exportRecruitersToExcel();
+        ByteArrayResource resource = new ByteArrayResource(outputStream.toByteArray());
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=recruiters.xlsx")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(outputStream.size())
+                .body(resource);
     }
 
 }

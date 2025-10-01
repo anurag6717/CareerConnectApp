@@ -1,6 +1,7 @@
 package com.careerconnect.repositories;
 import com.careerconnect.entities.Role;
 import com.careerconnect.entities.User;
+import com.careerconnect.enums.RoleType;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,6 +18,9 @@ import java.util.Optional;
 @Repository
 public interface UserRepository extends JpaRepository<User,Long> {
     Optional<User> findByIdAndIsActiveTrue(Long id);
+
+    @Query("select u from User u join u.userRoles r where r.name = :roleName and r.isActive = true")
+    List<User> findAllByRoleName(@Param("roleName") RoleType roleName);
 
     @Query("SELECT u FROM User u JOIN FETCH u.userRoles WHERE u.email = :email")
     Optional<User> findByEmailIgnoreCase(String email);
