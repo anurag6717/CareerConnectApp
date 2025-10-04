@@ -1,4 +1,6 @@
 package com.careerconnect.controller;
+
+import org.springframework.core.io.Resource;
 import com.careerconnect.dto.CreateUserDto;
 import com.careerconnect.dto.UserResponseDto;
 import com.careerconnect.exception.ApiResponse;
@@ -7,7 +9,6 @@ import com.careerconnect.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -21,6 +22,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.util.List;
 
 @RestController
@@ -52,6 +54,16 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
+    @GetMapping("/profile-picture/{userId}")
+        public ResponseEntity<Resource> getProfilePictureById(@PathVariable Long userId) throws Exception {
+            Resource resource = userService.getProfilePicture(userId);
+            String contentType = Files.probeContentType(resource.getFile().toPath());
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType != null ? contentType : "application/octet-stream"))
+                    .body(resource);
+        }
+
     @PutMapping
     public ResponseEntity<ApiResponse<UserResponseDto>> update(@Valid @RequestBody CreateUserDto createUserDto) {
         UserResponseDto update = userService.update(createUserDto);
@@ -63,21 +75,21 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Object>> deleteCandidate(@PathVariable Long id) {
         userService.delete(id);
-        ApiResponse<Object> response = new ApiResponse<>( "User deleted successfully");
+        ApiResponse<Object> response = new ApiResponse<>("User deleted successfully");
         return ResponseEntity.ok(response);
     }
 
     @DeleteMapping
     public ResponseEntity<ApiResponse<Object>> deleteUser() {
         userService.delete();
-        ApiResponse<Object> response = new ApiResponse<>( "User deleted successfully");
+        ApiResponse<Object> response = new ApiResponse<>("User deleted successfully");
         return ResponseEntity.ok(response);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/recruiters/{id}")
     public ResponseEntity<ApiResponse<UserResponseDto>> updateRecruiter(@PathVariable Long id,
-                                                           @Valid @RequestBody CreateUserDto registrationDto) {
+                                                                        @Valid @RequestBody CreateUserDto registrationDto) {
         UserResponseDto userResponseDto = userService.updateById(id, registrationDto);
         ApiResponse<UserResponseDto> apiResponse = new ApiResponse<>(userResponseDto);
         return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
@@ -125,6 +137,7 @@ public class UserController {
                 .contentLength(outputStream.size())
                 .body(resource);
     }
+
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/export/recruiters")
     public ResponseEntity<ByteArrayResource> exportRecruiters() {
@@ -137,6 +150,5 @@ public class UserController {
                 .contentLength(outputStream.size())
                 .body(resource);
     }
-
 }
 

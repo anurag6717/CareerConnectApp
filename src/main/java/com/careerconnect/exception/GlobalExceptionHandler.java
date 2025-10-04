@@ -3,20 +3,25 @@ import com.careerconnect.dto.ErrorLoggerDto;
 import com.careerconnect.enums.HttpMethodEnum;
 import com.careerconnect.service.ApiLoggerService;
 import io.jsonwebtoken.JwtException;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.util.HashMap;
+import java.util.Map;
+
 
 @RestControllerAdvice
 @RequiredArgsConstructor
-public class GlobalExceptionHandeler {
+public class GlobalExceptionHandler {
 
 private final ApiLoggerService apiLoggerService;
 
@@ -26,11 +31,20 @@ private final ApiLoggerService apiLoggerService;
                 .status(HttpStatus.BAD_REQUEST)
                 .message(exception.getMessage())
                 .build();
-        return new ResponseEntity<>(new ApiResponse<>(apiError), HttpStatus.UNAUTHORIZED);
+        return new ResponseEntity<>(new ApiResponse<>(apiError), HttpStatus.BAD_REQUEST);
+    }
+
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity<ApiResponse<Object>> handleEntityNotFoundException(EntityNotFoundException exception) {
+        ApiError apiError = ApiError.builder()
+                .status(HttpStatus.NOT_FOUND)
+                .message(exception.getMessage())
+                .build();
+        return new ResponseEntity<>(new ApiResponse<>(apiError), HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(EmailSendingException.class)
-    public ResponseEntity<ApiResponse<?>> handelEmailSendingException(EmailSendingException ex){
+    public ResponseEntity<ApiResponse<?>> handleEmailSendingException(EmailSendingException ex){
         ApiError apiError = ApiError.builder()
                 .status(HttpStatus.BAD_REQUEST)
                 .message(ex.getLocalizedMessage())
@@ -50,7 +64,7 @@ private final ApiLoggerService apiLoggerService;
 
 
     @ExceptionHandler(AuthenticationException.class)
-    public ResponseEntity<ApiResponse<?>> handelAuthenticationException(AuthenticationException ex){
+    public ResponseEntity<ApiResponse<?>> handleAuthenticationException(AuthenticationException ex){
         ApiError apiError = ApiError.builder()
                 .status(HttpStatus.UNAUTHORIZED)
                 .message(ex.getLocalizedMessage())
@@ -59,7 +73,7 @@ private final ApiLoggerService apiLoggerService;
     }
 
     @ExceptionHandler(JwtException.class)
-    public ResponseEntity<ApiResponse<?>> handelJwtException(JwtException ex){
+    public ResponseEntity<ApiResponse<?>> handleJwtException(JwtException ex){
         ApiError apiError = ApiError.builder()
                 .status(HttpStatus.UNAUTHORIZED)
                 .message("Invalid or expired token.")
@@ -67,12 +81,31 @@ private final ApiLoggerService apiLoggerService;
         return buildErrorResponseEntity(apiError);
     }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Object>> handleValidationExceptions(MethodArgumentNotValidException ex) {
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors().forEach(error ->
+                errors.put(error.getField(), error.getDefaultMessage())
+        );
+
+        ApiResponse<Object> apiResponse = ApiResponse.error(
+                errors,
+                "Validation failed",
+                HttpStatus.BAD_REQUEST
+        );
+
+        return new ResponseEntity<>(apiResponse, HttpStatus.BAD_REQUEST);
+    }
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Object>> handleException(Exception exception, HttpServletRequest request) {
 
         ErrorLoggerDto errorLoggerDto = new ErrorLoggerDto();
         errorLoggerDto.setUrl(request.getRequestURI());
-        errorLoggerDto.setMethod(Enum.valueOf(HttpMethodEnum.class, request.getMethod()));
+        try {
+            errorLoggerDto.setMethod(HttpMethodEnum.valueOf(request.getMethod()));
+        } catch (IllegalArgumentException e) {
+            errorLoggerDto.setMethod(HttpMethodEnum.UNKNOWN);
+        }
         errorLoggerDto.setMessage(exception.getMessage());
 
         errorLoggerDto.setBody(null);

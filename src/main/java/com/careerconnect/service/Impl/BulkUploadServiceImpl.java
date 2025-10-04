@@ -14,9 +14,7 @@ import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.coyote.BadRequestException;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -176,7 +174,17 @@ public class BulkUploadServiceImpl implements BulkUploadService {
                     recruiter.setLastName(row.getCell(1).getStringCellValue());
                     recruiter.setEmail(row.getCell(2).getStringCellValue());
                     recruiter.setPassword(row.getCell(3).getStringCellValue());
-                    recruiter.setMobileNo(row.getCell(4).getNumericCellValue()+"");
+                    Cell cell = row.getCell(4);
+                    String mobileNo = "";
+                    if (cell != null) {
+                        if (cell.getCellType() == CellType.NUMERIC) {
+                            mobileNo = String.valueOf((long) cell.getNumericCellValue());
+                        } else if (cell.getCellType() == CellType.STRING) {
+                            mobileNo = cell.getStringCellValue();
+                        }
+                    }
+                    recruiter.setMobileNo(mobileNo);
+
                     recruiters.add(recruiter);
                 }
             }

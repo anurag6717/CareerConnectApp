@@ -7,5 +7,6 @@ public enum HttpMethodEnum {
     DELETE,
     PATCH,
     OPTIONS,
-    HEAD
+    HEAD,
+    UNKNOWN
 }

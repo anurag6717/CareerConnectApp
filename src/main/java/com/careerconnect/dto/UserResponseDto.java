@@ -12,4 +12,5 @@ public class UserResponseDto {
     private String email;
     private String mobileNo;
     private List<RoleResponseDto> userRoles;
+    private String profilePicture;
 }

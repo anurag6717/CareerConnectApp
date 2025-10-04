@@ -1,5 +1,7 @@
 package com.careerconnect.service.Impl;
 
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import com.careerconnect.dto.CreateUserDto;
 import com.careerconnect.dto.UserResponseDto;
 import com.careerconnect.entities.Role;
@@ -10,30 +12,25 @@ import com.careerconnect.repositories.RoleRepository;
 import com.careerconnect.repositories.UserRepository;
 import com.careerconnect.security.services.UserDetailsImpl;
 import com.careerconnect.service.UserService;
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
+
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -42,7 +39,7 @@ import java.util.UUID;
 @Service
 public class UserServiceImpl implements UserService {
     private final ModelMapper modelMapper;
-    private  final UserRepository userRepository;
+    private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
@@ -105,14 +102,45 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Resource getProfilePicture(Long userId) throws FileNotFoundException, MalformedURLException {
+        User user = userRepository.findByIdAndIsActiveTrue(userId)
+                .orElseThrow(() -> new FileNotFoundException("User not found with id: " + userId));
+
+        UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+
+        Long loggedInUserId = loggedInUser.getId();
+        boolean isAdminOrRecruiter = SecurityContextHolder.getContext().getAuthentication().getAuthorities()
+                .stream()
+                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN") || auth.getAuthority().equals("ROLE_RECRUITER"));
+
+
+        if (!loggedInUserId.equals(userId) && !isAdminOrRecruiter) {
+            throw new AccessDeniedException("You can only see your own profile picture");
+        }
+
+        String fileName = user.getProfilePicture();
+        if (fileName == null) {
+            throw new FileNotFoundException("Profile picture not set for user: " + userId);
+        }
+
+        File file = new File(UPLOAD_DIR + fileName);
+        if (!file.exists()) {
+            throw new FileNotFoundException("Profile picture file not found: " + fileName);
+        }
+
+        Path path = file.toPath();
+        return new UrlResource(path.toUri());
+    }
+
+
+    @Override
     public UserResponseDto update(CreateUserDto createUserDto) {
         UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder
                 .getContext().getAuthentication().getPrincipal();
 
         User user = userRepository.findByIdAndIsActiveTrue(loggedInUser.getId())
                 .orElseThrow(() -> new DataNotFoundException("User not found"));
-
-
 
         modelMapper.map(createUserDto, user);
         if (user.getPassword() != null) {
@@ -130,6 +158,7 @@ public class UserServiceImpl implements UserService {
         Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable).map(u -> modelMapper.map(u, UserResponseDto.class));
         return users;
     }
+
     public void delete(Long id) {
 
         User user = userRepository.findByIdAndIsActiveTrue(id)
@@ -159,6 +188,7 @@ public class UserServiceImpl implements UserService {
         User save = userRepository.save(user);
         return modelMapper.map(user, UserResponseDto.class);
     }
+
     @Override
     public Page<UserResponseDto> getAllCandidates(Pageable pageable) {
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(List.of(RoleType.CANDIDATE.name()));
@@ -167,3 +197,5 @@ public class UserServiceImpl implements UserService {
     }
 
 }
+
+

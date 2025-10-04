@@ -1,7 +1,5 @@
 server:
   port: ${SERVER_PORT}
-
-
 spring:
   mail:
     host: smtp.gmail.com
@@ -31,10 +29,6 @@ spring:
     show-sql: ${JPA_SHOW_SQL:true}
     hibernate:
       ddl-auto: update
-  #    properties:
-  #      hibernate:
-  #        dialect: org.hibernate.dialect.PostgreSQLDialect
-
   data:
     redis:
       host: ${REDIS_HOST}
@@ -56,7 +50,6 @@ spring:
 app:
   file-upload:
     max-files: 10
-
 
 jwt:
   refresh:
