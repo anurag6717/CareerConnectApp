@@ -1,5 +1,7 @@
 package com.careerconnect.controller;
 
+import com.careerconnect.dto.ApplicationStatusDto;
+import com.careerconnect.dto.JobApplicationResponseDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import com.careerconnect.dto.CreateUserDto;
@@ -123,7 +125,6 @@ public class UserController {
         return ResponseEntity.ok(apiResponse);
     }
 
-
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/export/candidates")
     public ResponseEntity<ByteArrayResource> exportCandidates() {
@@ -149,5 +150,6 @@ public class UserController {
                 .contentLength(outputStream.size())
                 .body(resource);
     }
+
 }
 
