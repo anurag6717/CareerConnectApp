@@ -5,20 +5,21 @@ import com.careerconnect.exception.EmailSendingException;
 import com.careerconnect.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class GmailServiceImpl implements EmailService {
 
     @Value("${spring.mail.username}")
     private String from;
 
-    @Autowired
-    private JavaMailSender javaMailSender;
+
+    private final JavaMailSender javaMailSender;
 
     @Override
     public void sendSimpleMail(MailBody mailBody) {

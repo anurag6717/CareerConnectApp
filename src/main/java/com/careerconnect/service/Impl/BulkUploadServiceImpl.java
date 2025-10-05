@@ -13,11 +13,11 @@ import com.careerconnect.service.UserService;
 import com.opencsv.CSVReader;
 import com.opencsv.exceptions.CsvException;
 import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.apache.coyote.BadRequestException;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,19 +33,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class BulkUploadServiceImpl implements BulkUploadService {
 
-    @Autowired
-    private BulkUploadRepository bulkUploadRepository;
 
-    @Autowired
-    private UserService userService;
-
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private ModelMapper modelMapper;
+    private final BulkUploadRepository bulkUploadRepository;
+    private final UserService userService;
+    private final UserRepository userRepository;
+    private final ModelMapper modelMapper;
 
     private final String UPLOAD_DIR = "uploads/";
 

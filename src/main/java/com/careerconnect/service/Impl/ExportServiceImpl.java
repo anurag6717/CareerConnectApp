@@ -6,11 +6,11 @@ import com.careerconnect.enums.RoleType;
 import com.careerconnect.repositories.JobApplicationRepository;
 import com.careerconnect.repositories.UserRepository;
 import com.careerconnect.service.ExportService;
+import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
@@ -19,13 +19,11 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class ExportServiceImpl implements ExportService {
 
-    @Autowired
-    private UserRepository userRepository;
-
-    @Autowired
-    private JobApplicationRepository jobApplicationRepository;
+    private final UserRepository userRepository;
+    private final JobApplicationRepository jobApplicationRepository;
 
     @Override
     public ByteArrayOutputStream exportCandidatesToExcel() {

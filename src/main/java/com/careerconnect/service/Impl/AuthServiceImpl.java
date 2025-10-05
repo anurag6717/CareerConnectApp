@@ -23,13 +23,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.util.*;
 
@@ -52,17 +45,12 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public LoginResponseDto signUp(CreateUserDto createUserDto) {
 
-
-
-        // Create user using UserService
         UserResponseDto userResponseDto = userService.create(createUserDto);
 
-        // Generate JWT tokens
         UUID jti = UUID.randomUUID();
         String refreshToken = jwtUtils.generateToken(TokenType.REFRESH_TOKEN, userResponseDto.getEmail(), Map.of("id", jti));
         String accessToken = jwtUtils.generateToken(TokenType.ACCESS_TOKEN, userResponseDto.getEmail(), Map.of("id", UUID.randomUUID()));
 
-        // Prepare login response
         LoginResponseDto loginResponseDto = new LoginResponseDto();
         loginResponseDto.setRefreshToken(refreshToken);
         loginResponseDto.setAccessToken(accessToken);
@@ -90,7 +78,7 @@ public class AuthServiceImpl implements AuthService {
 
         UUID refreshTokenJti = UUID.randomUUID();
         String refreshToken = jwtUtils.generateToken(TokenType.REFRESH_TOKEN, userDetails.getEmail(), Map.of("id", refreshTokenJti));
-        //db call
+
         String accessToken = jwtUtils.generateToken(TokenType.ACCESS_TOKEN, userDetails.getEmail(), Map.of("id", UUID.randomUUID()));
 
         tokenStoreService.storeToken(accessToken, user.getId().toString(), jwtUtils.getAccessTokenExpiry());
@@ -139,7 +127,6 @@ public class AuthServiceImpl implements AuthService {
                     .build();
             otpAuthenticationRepository.save(forgotPassword);
         } else {
-            //updating otp, expiration for user
             OtpAuthentication toUpdateForgotPassword = forgotPasswordOptional.get();
             toUpdateForgotPassword.setOtp(otp);
             toUpdateForgotPassword.setExpirationTime(new Date(System.currentTimeMillis() + 5 * 1000 * 60));

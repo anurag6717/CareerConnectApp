@@ -2,6 +2,7 @@ package com.careerconnect.service.Impl;
 
 import com.careerconnect.exception.RedisConnectionException;
 import com.careerconnect.service.CacheService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -10,13 +11,11 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 
 @Service
+@RequiredArgsConstructor
 public class RedisServiceImp implements CacheService {
 
     private final RedisTemplate<String, Object> redisTemplate;
 
-    public RedisServiceImp(RedisTemplate<String, Object> redisTemplate) {
-        this.redisTemplate = redisTemplate;
-    }
 
     @Override
     public void setKey(String key, Object value) {

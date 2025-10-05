@@ -1,5 +1,6 @@
 package com.careerconnect.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
 import com.careerconnect.dto.CreateUserDto;
 import com.careerconnect.dto.UserResponseDto;
@@ -7,7 +8,6 @@ import com.careerconnect.exception.ApiResponse;
 import com.careerconnect.service.ExportService;
 import com.careerconnect.service.UserService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -26,13 +26,12 @@ import java.nio.file.Files;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/users")
 public class UserController {
-    @Autowired
-    private UserService userService;
 
-    @Autowired
-    ExportService exportService;
+    private final UserService userService;
+    private final  ExportService exportService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/recruiters")

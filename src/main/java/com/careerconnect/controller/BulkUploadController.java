@@ -20,9 +20,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/bulk-upload")
 @RequiredArgsConstructor
-
 public class BulkUploadController {
     private final BulkUploadService bulkUploadService;
+
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("uploads/{id}/download")
     public ResponseEntity<ByteArrayResource> downloadBulkUploadFile(@PathVariable Long id) {
