@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,6 +42,15 @@ private final ApiLoggerService apiLoggerService;
                 .message(exception.getMessage())
                 .build();
         return new ResponseEntity<>(new ApiResponse<>(apiError), HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(RedisConnectionException.class)
+    public ResponseEntity<ApiResponse<Object>> handleRedisConnectionException(RedisConnectionException ex) {
+        ApiResponse<Object> response = ApiResponse.error(
+                ex.getMessage(),
+                HttpStatus.SERVICE_UNAVAILABLE
+        );
+        return new ResponseEntity<>(response, HttpStatus.SERVICE_UNAVAILABLE);
     }
 
     @ExceptionHandler(EmailSendingException.class)

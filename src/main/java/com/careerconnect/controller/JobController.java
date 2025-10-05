@@ -4,6 +4,7 @@ import com.careerconnect.dto.JobRequestDto;
 import com.careerconnect.dto.JobResponseDto;
 import com.careerconnect.exception.ApiResponse;
 import com.careerconnect.service.JobService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -48,5 +49,34 @@ private final JobService jobService;
         List<JobResponseDto> jobs = jobService.getAllJobs(pageable);
         ApiResponse<List<JobResponseDto>> apiResponse = new ApiResponse<>(jobs);
         return ResponseEntity.ok(apiResponse);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<JobResponseDto>> getJobByJobId(@PathVariable Long id) {
+        JobResponseDto jobById = jobService.getJobById(id);
+        ApiResponse<JobResponseDto> apiResponse = new ApiResponse<>(jobById);
+        return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
+    }
+
+    @PreAuthorize("hasAnyRole('ADMIN','RECRUITER')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteJob(@PathVariable Long id) {
+        jobService.deleteJob(id);
+
+        ApiResponse<Void> apiResponse = new ApiResponse<>();
+        return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
+    }
+
+    @PreAuthorize("hasRole('RECRUITER')")
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<JobResponseDto>>> getMyJobs(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            HttpServletRequest request) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        List<JobResponseDto> jobsByRecruiter = jobService.getJobsByRecruiter(pageable);
+        ApiResponse<List<JobResponseDto>> apiResponse = new ApiResponse<>(jobsByRecruiter);
+        return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
     }
 }

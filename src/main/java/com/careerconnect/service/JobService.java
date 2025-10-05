@@ -14,4 +14,10 @@ public interface JobService {
     JobResponseDto updateJob(@Valid JobRequestDto jobRequestDto, Long id);
 
     List<JobResponseDto> getAllJobs(Pageable pageable);
+
+    JobResponseDto getJobById(Long jobId);
+
+    void deleteJob(Long jobId);
+
+    List<JobResponseDto> getJobsByRecruiter(Pageable pageable);
 }

@@ -15,7 +15,7 @@ import java.util.List;
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
-public class Job {
+public class Job implements Serializable{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
