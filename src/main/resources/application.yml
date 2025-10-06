@@ -1,5 +1,8 @@
+
 server:
   port: ${SERVER_PORT}
+
+
 spring:
   mail:
     host: smtp.gmail.com
@@ -26,9 +29,14 @@ spring:
     driver-class-name: org.postgresql.Driver
 
   jpa:
+    open-in-view: false
     show-sql: ${JPA_SHOW_SQL:true}
     hibernate:
       ddl-auto: update
+  #    properties:
+  #      hibernate:
+  #        dialect: org.hibernate.dialect.PostgreSQLDialect
+
   data:
     redis:
       host: ${REDIS_HOST}
@@ -51,6 +59,7 @@ app:
   file-upload:
     max-files: 10
 
+
 jwt:
   refresh:
     secret: ${JWT_REFRESH_SECRET}
@@ -65,3 +74,6 @@ logging:
     org:
       springframework:
         mail: DEBUG
+
+
+

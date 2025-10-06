@@ -27,22 +27,38 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfiguration {
-private final AuthTokenFilter jwtAuthFilter;
+    private final AuthTokenFilter jwtAuthFilter;
     @Autowired
     private UserDetailsServiceImpl userDetailsService;
     @Autowired
     private AuthEntryPointJwt authEntryPointJwt;
-    private String[] publicOpenRoutes ={"/auth/login","/auth/logout","/auth/token","/auth/verify-otp","/auth/generate-otp","/auth/signup","/swagger-ui/**","/swagger-ui.html"};
+    private static final String[] PUBLIC_OPEN_ROUTES = {
+            // Auth endpoints
+            "/auth/login",
+            "/auth/logout",
+            "/auth/token",
+            "/auth/verify-otp",
+            "/auth/generate-otp",
+            "/auth/signup",
+
+            // Swagger / OpenAPI
+            "/swagger-ui.html",
+            "/swagger-ui/**",
+            "/v3/api-docs",
+            "/v3/api-docs/**",
+            "/v3/api-docs.yaml"
+    };
+
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception{
         httpSecurity
                 .csrf(AbstractHttpConfigurer::disable)
-                    .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 .exceptionHandling(exception -> exception.authenticationEntryPoint(authEntryPointJwt))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(publicOpenRoutes).permitAll()
+                        .requestMatchers(PUBLIC_OPEN_ROUTES).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();
