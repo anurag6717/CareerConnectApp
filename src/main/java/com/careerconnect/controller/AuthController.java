@@ -3,7 +3,9 @@ package com.careerconnect.controller;
 
 import com.careerconnect.dto.*;
 import com.careerconnect.exception.ApiResponse;
+import com.careerconnect.security.jwt.JwtUtils;
 import com.careerconnect.security.services.TokenStoreService;
+import com.careerconnect.security.services.UserDetailsImpl;
 import com.careerconnect.service.AuthService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -12,6 +14,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
@@ -22,6 +25,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final TokenStoreService tokenStoreService;
+    private final JwtUtils jwtUtils;
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<LoginResponseDto>> signup(
@@ -66,10 +70,14 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<?> logout(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
-        if(authHeader != null && authHeader.startsWith("Bearer ")) {
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
             String token = authHeader.substring(7);
-            tokenStoreService.removeToken(token);
+            UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder.getContext()
+                    .getAuthentication().getPrincipal();
+            String loggedInUserId = loggedInUser.getId().toString();
+            tokenStoreService.removeAllTokens(loggedInUserId);
         }
         return ResponseEntity.ok(Map.of("message", "Logged out successfully"));
     }
+
 }

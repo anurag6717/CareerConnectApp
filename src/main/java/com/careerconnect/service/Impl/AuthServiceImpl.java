@@ -14,6 +14,7 @@ import com.careerconnect.security.services.UserDetailsImpl;
 import com.careerconnect.service.AuthService;
 import com.careerconnect.service.EmailService;
 import com.careerconnect.service.UserService;
+import io.jsonwebtoken.JwtException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -63,6 +64,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public LoginResponseDto login(LoginRequestDto loginRequestDto) {
         Authentication authenticate = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginRequestDto.getEmail(), loginRequestDto.getPassword())
@@ -81,7 +83,9 @@ public class AuthServiceImpl implements AuthService {
 
         String accessToken = jwtUtils.generateToken(TokenType.ACCESS_TOKEN, userDetails.getEmail(), Map.of("id", UUID.randomUUID()));
 
-        tokenStoreService.storeToken(accessToken, user.getId().toString(), jwtUtils.getAccessTokenExpiry());
+        tokenStoreService.storeToken(user.getId().toString(), "ACCESS_TOKEN", accessToken, jwtUtils.getAccessTokenExpiry());
+        tokenStoreService.storeToken(user.getId().toString(), "REFRESH_TOKEN", refreshToken, jwtUtils.getRefreshTokenExpiry());
+
 
         LoginResponseDto loginResponseDto = new LoginResponseDto();
         loginResponseDto.setAccessToken(accessToken);
@@ -95,20 +99,25 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public Map<String, String> refreshAccessToken(String token) {
+        if (!tokenStoreService.isTokenValid(token)) {
+            throw new JwtException("Invalid or expired refresh token");
+        }
         Map<String, String> claims = jwtUtils.getClaimsFromToken(TokenType.REFRESH_TOKEN, token);
         String subject = claims.get("subject");
-        User user= userRepository.findByEmailIgnoreCaseAndIsActiveTrue(subject)
+
+        User user = userRepository.findByEmailIgnoreCaseAndIsActiveTrue(subject)
                 .orElseThrow(() -> new UnauthorizedException("Unauthorized"));
 
         UUID jti = UUID.randomUUID();
         String refreshToken = jwtUtils.generateToken(TokenType.REFRESH_TOKEN, user.getEmail(), Map.of("id", jti));
         String accessToken = jwtUtils.generateToken(TokenType.ACCESS_TOKEN, user.getEmail(), Map.of("id", UUID.randomUUID()));
-        tokenStoreService.storeToken(accessToken, user.getId().toString(), jwtUtils.getAccessTokenExpiry());
-        return Map.of(
-                "refreshToken", refreshToken,
-                "accessToken", accessToken
-        );
+
+        tokenStoreService.storeToken(user.getId().toString(), "ACCESS_TOKEN", accessToken, jwtUtils.getAccessTokenExpiry());
+        tokenStoreService.storeToken(user.getId().toString(), "REFRESH_TOKEN", refreshToken, jwtUtils.getRefreshTokenExpiry());
+
+        return Map.of("refreshToken", refreshToken, "accessToken", accessToken);
     }
+
 
     @Override
     @Transactional

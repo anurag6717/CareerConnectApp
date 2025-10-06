@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -11,16 +12,29 @@ import java.util.concurrent.TimeUnit;
 public class TokenStoreService {
 
     private final RedisTemplate<String, String> redisTemplate;
+    private static final String TOKEN_PREFIX = "user_tokens:";
 
-    public void storeToken(String token, String userId, long expiryMillis) {
-        redisTemplate.opsForValue().set(token, userId, expiryMillis, TimeUnit.MILLISECONDS);
+    public void storeToken(String userId, String tokenType, String token, long expiryMillis) {
+        String redisKey = TOKEN_PREFIX + userId;
+        redisTemplate.opsForHash().put(redisKey, tokenType, token);
+        redisTemplate.expire(redisKey, expiryMillis, TimeUnit.MILLISECONDS);
+    }
+
+    public void removeAllTokens(String userId) {
+                    String redisKey = TOKEN_PREFIX + userId;
+        redisTemplate.delete(redisKey);
     }
 
     public boolean isTokenValid(String token) {
-        return redisTemplate.hasKey(token);
-    }
-
-    public void removeToken(String token) {
-        redisTemplate.delete(token);
+        Set<String> keys = redisTemplate.keys(TOKEN_PREFIX + "*");
+        if (keys != null) {
+            for (String key : keys) {
+                if (redisTemplate.opsForHash().values(key).contains(token)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
+

@@ -1,5 +1,6 @@
 package com.careerconnect.service.Impl;
 
+import com.careerconnect.dto.RoleResponseDto;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import com.careerconnect.dto.CreateUserDto;
@@ -59,7 +60,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (createUserDto.getRole() == null || createUserDto.getRole().isEmpty()) {
-            createUserDto.setRole(List.of(RoleType.CANDIDATE.name()));
+            createUserDto.setRole(List.of(RoleType.RECRUITER.name()));
         }
 
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(createUserDto.getRole());
@@ -155,7 +156,22 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<UserResponseDto> getAllRecruiters(Pageable pageable) {
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(List.of(RoleType.RECRUITER.name()));
-        Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable).map(u -> modelMapper.map(u, UserResponseDto.class));
+        Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable)
+                .map(u -> {
+                    UserResponseDto dto = new UserResponseDto();
+                    dto.setId(u.getId());
+                    dto.setFirstName(u.getFirstName());
+                    dto.setLastName(u.getLastName());
+                    dto.setEmail(u.getEmail());
+                    dto.setMobileNo(u.getMobileNo());
+                    dto.setProfilePicture(u.getProfilePicture());
+                    dto.setUserRoles(
+                            u.getUserRoles().stream()
+                                    .map(r -> modelMapper.map(r, RoleResponseDto.class))
+                                    .toList()
+                    );
+                    return dto;
+                });
         return users;
     }
 
@@ -192,7 +208,22 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<UserResponseDto> getAllCandidates(Pageable pageable) {
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(List.of(RoleType.CANDIDATE.name()));
-        Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable).map(u -> modelMapper.map(u, UserResponseDto.class));
+        Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable)
+                .map(u -> {
+                    UserResponseDto dto = new UserResponseDto();
+                    dto.setId(u.getId());
+                    dto.setFirstName(u.getFirstName());
+                    dto.setLastName(u.getLastName());
+                    dto.setEmail(u.getEmail());
+                    dto.setMobileNo(u.getMobileNo());
+                    dto.setProfilePicture(u.getProfilePicture());
+                    dto.setUserRoles(
+                            u.getUserRoles().stream()
+                                    .map(r -> modelMapper.map(r, RoleResponseDto.class))
+                                    .toList()
+                    );
+                    return dto;
+                });
         return users;
     }
 

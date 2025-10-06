@@ -55,7 +55,7 @@ public class User {
     @LastModifiedBy
     private Long modifiedBy;
 
-    @ManyToMany
+    @ManyToMany(fetch = FetchType.EAGER)
     @JsonManagedReference
     @JoinTable(
             name = "user_roles",

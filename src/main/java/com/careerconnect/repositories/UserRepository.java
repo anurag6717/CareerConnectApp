@@ -5,6 +5,7 @@ import com.careerconnect.enums.RoleType;
 import jakarta.transaction.Transactional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,6 +18,7 @@ import java.util.Optional;
 
 @Repository
 public interface UserRepository extends JpaRepository<User,Long> {
+
     Optional<User> findByIdAndIsActiveTrue(Long id);
 
     @Query("select u from User u join u.userRoles r where r.name = :roleName and r.isActive = true")
@@ -34,8 +36,8 @@ public interface UserRepository extends JpaRepository<User,Long> {
 
     Page<User> findByUserRolesIn(List<Role> roles, Pageable pageable);
 
-    @Transactional
-    @Modifying
-    @Query(value = "update User set isActive=false where id=:id")
-    void deActive(Long id);
+        @Transactional
+        @Modifying
+        @Query(value = "update User set isActive=false where id=:id")
+        void deActive(Long id);
 }
