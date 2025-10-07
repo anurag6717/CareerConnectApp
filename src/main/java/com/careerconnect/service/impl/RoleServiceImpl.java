@@ -1,4 +1,4 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.dto.CreateRoleDto;
 import com.careerconnect.entities.Role;

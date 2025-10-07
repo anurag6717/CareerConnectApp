@@ -1,4 +1,4 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.dto.RoleResponseDto;
 import com.careerconnect.dto.UpdateUserDto;
@@ -45,7 +45,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
-    private final static String UPLOAD_DIR = "uploads/ProfilePics/";
+    private final  String UPLOAD_DIR = "uploads/ProfilePics/";
 
     @Override
     public UserResponseDto create(CreateUserDto createUserDto) {

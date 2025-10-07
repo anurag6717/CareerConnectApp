@@ -1,4 +1,4 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.entities.JobApplication;
 import com.careerconnect.entities.User;

@@ -1,4 +1,4 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.dto.BulkUploadResponseDto;
 import com.careerconnect.dto.CreateUserDto;
@@ -42,7 +42,7 @@ public class BulkUploadServiceImpl implements BulkUploadService {
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
 
-    private final static String UPLOAD_DIR = "uploads/";
+    private final String UPLOAD_DIR = "uploads/";
 
     @Override
     public BulkUploadResponseDto uploadRecruiters(MultipartFile file) {

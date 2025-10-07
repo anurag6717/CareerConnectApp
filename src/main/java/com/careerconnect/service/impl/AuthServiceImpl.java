@@ -1,4 +1,4 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.dto.*;
 import com.careerconnect.entities.OtpAuthentication;
@@ -43,7 +43,7 @@ public class AuthServiceImpl implements AuthService {
     private final EmailService emailService;
     private final OtpAuthenticationRepository otpAuthenticationRepository;
     private final PasswordEncoder passwordEncoder;
-    private final Random random = new Random();
+
 
 
     @Override
@@ -170,7 +170,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private int generateOTP() {
-        return 1000 + random.nextInt(9000);
+        return 1000 + (int) (Math.random() * 9000);
     }
 
 }

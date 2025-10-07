@@ -2,5 +2,5 @@ projectKey=careerconnect
 serverUrl=http://localhost:9000
 serverVersion=25.10.0.114319
 dashboardUrl=http://localhost:9000/dashboard?id=careerconnect
-ceTaskId=f521a8d3-d81b-4d57-96a4-4f83567e7ebc
-ceTaskUrl=http://localhost:9000/api/ce/task?id=f521a8d3-d81b-4d57-96a4-4f83567e7ebc
+ceTaskId=b58db2df-cbc0-4e6b-82cd-4a1e7b2e40ab
+ceTaskUrl=http://localhost:9000/api/ce/task?id=b58db2df-cbc0-4e6b-82cd-4a1e7b2e40ab

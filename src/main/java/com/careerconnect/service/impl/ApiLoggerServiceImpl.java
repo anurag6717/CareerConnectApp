@@ -1,4 +1,4 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.dto.ApiLoggerDTO;
 import com.careerconnect.dto.ErrorLoggerDto;

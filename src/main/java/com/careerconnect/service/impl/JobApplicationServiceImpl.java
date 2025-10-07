@@ -1,8 +1,7 @@
-package com.careerconnect.service.Impl;
+package com.careerconnect.service.impl;
 
 import com.careerconnect.dto.JobApplicationResponseDto;
 import com.careerconnect.dto.JobResponseDto;
-import com.careerconnect.dto.MailBody;
 import com.careerconnect.dto.UserInfoDto;
 import com.careerconnect.entities.Job;
 import com.careerconnect.entities.JobApplication;
@@ -10,7 +9,6 @@ import com.careerconnect.entities.JobApplicationStatusHistory;
 import com.careerconnect.entities.User;
 import com.careerconnect.enums.ApplicationStatus;
 import com.careerconnect.repositories.JobApplicationRepository;
-import com.careerconnect.repositories.JobApplicationStatusHistoryRepository;
 import com.careerconnect.repositories.JobDataRepository;
 import com.careerconnect.repositories.UserRepository;
 import com.careerconnect.security.services.UserDetailsImpl;
@@ -26,7 +24,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RequiredArgsConstructor
