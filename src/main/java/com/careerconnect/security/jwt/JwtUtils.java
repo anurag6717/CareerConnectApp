@@ -81,8 +81,8 @@ public class JwtUtils {
                 "id", claims.get("id").toString()
         );
     }
+
     public String extractUserId(String token, TokenType tokenType) {
         return getClaimsFromToken(tokenType, token).get("id");
     }
-
 }

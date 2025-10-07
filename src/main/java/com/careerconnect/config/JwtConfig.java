@@ -6,6 +6,7 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,11 +19,11 @@ public class JwtConfig {
 
     private TokenConfig access;
 
-    private Map<TokenType, TokenConfig> tokenConfigMap;
+    private EnumMap<TokenType, TokenConfig> tokenConfigMap;
 
     @PostConstruct
     private void init() {
-        tokenConfigMap = new HashMap<>();
+        tokenConfigMap = new EnumMap<>(TokenType.class);
         tokenConfigMap.put(TokenType.REFRESH_TOKEN, refresh);
         tokenConfigMap.put(TokenType.ACCESS_TOKEN, access);
     }

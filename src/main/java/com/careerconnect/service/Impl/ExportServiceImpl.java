@@ -3,6 +3,7 @@ package com.careerconnect.service.Impl;
 import com.careerconnect.entities.JobApplication;
 import com.careerconnect.entities.User;
 import com.careerconnect.enums.RoleType;
+import com.careerconnect.exception.ExportException;
 import com.careerconnect.repositories.JobApplicationRepository;
 import com.careerconnect.repositories.UserRepository;
 import com.careerconnect.service.ExportService;
@@ -56,7 +57,7 @@ public class ExportServiceImpl implements ExportService {
             return outputStream;
 
         } catch (IOException e) {
-            throw new RuntimeException("Failed to export candidates to Excel", e);
+            throw new ExportException("Failed to export candidates to Excel", e);
         }
     }
     @Override
@@ -96,7 +97,7 @@ public class ExportServiceImpl implements ExportService {
             return outputStream;
 
         } catch (IOException e) {
-            throw new RuntimeException("Failed to export recruiters to Excel", e);
+            throw new ExportException("Failed to export recruiters to Excel", e);
         }
     }
 
@@ -140,7 +141,7 @@ public class ExportServiceImpl implements ExportService {
             return outputStream;
 
         } catch (IOException e) {
-            throw new RuntimeException("Failed to export job applications to Excel", e);
+            throw new ExportException("Failed to export job applications to Excel", e);
         }
     }
 }

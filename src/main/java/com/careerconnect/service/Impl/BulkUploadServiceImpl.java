@@ -42,7 +42,7 @@ public class BulkUploadServiceImpl implements BulkUploadService {
     private final UserRepository userRepository;
     private final ModelMapper modelMapper;
 
-    private final String UPLOAD_DIR = "uploads/";
+    private final static String UPLOAD_DIR = "uploads/";
 
     @Override
     public BulkUploadResponseDto uploadRecruiters(MultipartFile file) {
@@ -118,7 +118,6 @@ public class BulkUploadServiceImpl implements BulkUploadService {
     }
 
     private List<CreateUserDto> parseFile(MultipartFile file) throws IOException, CsvException {
-        List<CreateUserDto> recruiters = new ArrayList<>();
         String fileName = file.getOriginalFilename();
 
         if (fileName != null && fileName.endsWith(".csv")) {

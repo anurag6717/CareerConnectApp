@@ -42,7 +42,7 @@ public class ApiResponse<T> {
         return new ApiResponse<>(apiError);
     }
 
-    public static <T> ApiResponse<T> error(T data, String message) {
+    public static <T> ApiResponse<T> error( String message) {
         ApiError apiError = ApiError.builder()
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .message(message)

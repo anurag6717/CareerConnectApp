@@ -25,7 +25,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final TokenStoreService tokenStoreService;
-    private final JwtUtils jwtUtils;
+
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<LoginResponseDto>> signup(
@@ -71,7 +71,6 @@ public class AuthController {
     public ResponseEntity<?> logout(HttpServletRequest request) {
         String authHeader = request.getHeader("Authorization");
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
-            String token = authHeader.substring(7);
             UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder.getContext()
                     .getAuthentication().getPrincipal();
             String loggedInUserId = loggedInUser.getId().toString();

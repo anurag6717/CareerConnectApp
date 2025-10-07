@@ -45,7 +45,7 @@ public class UserServiceImpl implements UserService {
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
-    private final String UPLOAD_DIR = "uploads/ProfilePics/";
+    private final static String UPLOAD_DIR = "uploads/ProfilePics/";
 
     @Override
     public UserResponseDto create(CreateUserDto createUserDto) {
@@ -157,7 +157,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<UserResponseDto> getAllRecruiters(Pageable pageable) {
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(List.of(RoleType.RECRUITER.name()));
-        Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable)
+        return userRepository.findByUserRolesIn(roles, pageable)
                 .map(u -> {
                     UserResponseDto dto = new UserResponseDto();
                     dto.setId(u.getId());
@@ -173,7 +173,7 @@ public class UserServiceImpl implements UserService {
                     );
                     return dto;
                 });
-        return users;
+
     }
 
     public void delete(Long id) {
@@ -218,7 +218,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public Page<UserResponseDto> getAllCandidates(Pageable pageable) {
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(List.of(RoleType.CANDIDATE.name()));
-        Page<UserResponseDto> users = userRepository.findByUserRolesIn(roles, pageable)
+       return userRepository.findByUserRolesIn(roles, pageable)
                 .map(u -> {
                     UserResponseDto dto = new UserResponseDto();
                     dto.setId(u.getId());
@@ -234,7 +234,7 @@ public class UserServiceImpl implements UserService {
                     );
                     return dto;
                 });
-        return users;
+
     }
 
 }

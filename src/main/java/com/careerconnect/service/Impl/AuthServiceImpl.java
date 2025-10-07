@@ -15,11 +15,13 @@ import com.careerconnect.service.AuthService;
 import com.careerconnect.service.EmailService;
 import com.careerconnect.service.UserService;
 import io.jsonwebtoken.JwtException;
+import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -41,6 +43,7 @@ public class AuthServiceImpl implements AuthService {
     private final EmailService emailService;
     private final OtpAuthenticationRepository otpAuthenticationRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Random random = new Random();
 
 
     @Override
@@ -73,10 +76,10 @@ public class AuthServiceImpl implements AuthService {
         UserDetailsImpl userDetails = (UserDetailsImpl) authenticate.getPrincipal();
 
         if (!authenticate.isAuthenticated()) {
-            throw new RuntimeException("Invalid Username and Password");
+            throw new BadCredentialsException("Invalid Username and Password");
         }
         User user = userRepository.findByIdAndIsActiveTrue(userDetails.getId())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
 
         UUID refreshTokenJti = UUID.randomUUID();
         String refreshToken = jwtUtils.generateToken(TokenType.REFRESH_TOKEN, userDetails.getEmail(), Map.of("id", refreshTokenJti));
@@ -167,10 +170,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     private int generateOTP() {
-        int min = 1000;
-        int max = 9999;
-        int randomInt = (int) Math.floor(Math.random() * (max - min + 1) + min);
-        return randomInt;
+        return 1000 + random.nextInt(9000);
     }
 
 }

@@ -120,7 +120,7 @@ private final ApiLoggerService apiLoggerService;
 
         errorLoggerDto.setBody(null);
         apiLoggerService.createErrorLog(errorLoggerDto);
-        return  new ResponseEntity<>(ApiResponse.error(null, exception.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
+        return  new ResponseEntity<>(ApiResponse.error( exception.getMessage()), HttpStatus.INTERNAL_SERVER_ERROR);
     }
     private ResponseEntity<ApiResponse<?>> buildErrorResponseEntity(ApiError apiError) {
         return new ResponseEntity<>(new ApiResponse<>(apiError), apiError.getStatus());
