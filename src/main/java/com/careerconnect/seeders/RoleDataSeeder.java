@@ -3,7 +3,6 @@
 //
 //import com.careerconnect.dto.CreateRoleDto;
 //import com.careerconnect.entities.Permission;
-//import com.careerconnect.entities.Role;
 //import com.careerconnect.enums.PermissionType;
 //import com.careerconnect.enums.RoleType;
 //import com.careerconnect.repositories.PermissionRepository;
@@ -14,7 +13,6 @@
 //import org.springframework.stereotype.Component;
 //
 //import java.util.List;
-//import java.util.Optional;
 //
 //@Component
 //@RequiredArgsConstructor

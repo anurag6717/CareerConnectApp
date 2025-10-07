@@ -1,6 +1,7 @@
 package com.careerconnect.service.Impl;
 
 import com.careerconnect.dto.RoleResponseDto;
+import com.careerconnect.dto.UpdateUserDto;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import com.careerconnect.dto.CreateUserDto;
@@ -60,7 +61,7 @@ public class UserServiceImpl implements UserService {
         }
 
         if (createUserDto.getRole() == null || createUserDto.getRole().isEmpty()) {
-            createUserDto.setRole(List.of(RoleType.RECRUITER.name()));
+            createUserDto.setRole(List.of(RoleType.CANDIDATE.name()));
         }
 
         List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(createUserDto.getRole());
@@ -136,7 +137,7 @@ public class UserServiceImpl implements UserService {
 
 
     @Override
-    public UserResponseDto update(CreateUserDto createUserDto) {
+    public UserResponseDto update(UpdateUserDto createUserDto) {
         UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder
                 .getContext().getAuthentication().getPrincipal();
 
@@ -197,12 +198,21 @@ public class UserServiceImpl implements UserService {
     public UserResponseDto updateById(Long id, CreateUserDto updateCreateUserDto) {
         User user = userRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> new DataNotFoundException("User not found"));
+
+        boolean isRecruiter = user.getUserRoles().stream()
+                .anyMatch(role -> "RECRUITER".equalsIgnoreCase(role.getName().toString()));
+
+        if (!isRecruiter) {
+            throw new BadCredentialsException("Cannot update: user is not a recruiter");
+        }
+
         modelMapper.map(updateCreateUserDto, user);
+
         if (user.getPassword() != null) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         User save = userRepository.save(user);
-        return modelMapper.map(user, UserResponseDto.class);
+        return modelMapper.map(save, UserResponseDto.class);
     }
 
     @Override

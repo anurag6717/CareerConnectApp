@@ -1,11 +1,8 @@
 package com.careerconnect.controller;
 
-import com.careerconnect.dto.ApplicationStatusDto;
-import com.careerconnect.dto.JobApplicationResponseDto;
+import com.careerconnect.dto.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.Resource;
-import com.careerconnect.dto.CreateUserDto;
-import com.careerconnect.dto.UserResponseDto;
 import com.careerconnect.exception.ApiResponse;
 import com.careerconnect.service.ExportService;
 import com.careerconnect.service.UserService;
@@ -65,8 +62,9 @@ public class UserController {
                     .body(resource);
         }
 
+
     @PutMapping
-    public ResponseEntity<ApiResponse<UserResponseDto>> update(@Valid @RequestBody CreateUserDto createUserDto) {
+    public ResponseEntity<ApiResponse<UserResponseDto>> updateYourself(@Valid @RequestBody UpdateUserDto createUserDto) {
         UserResponseDto update = userService.update(createUserDto);
         ApiResponse<UserResponseDto> apiResponse = new ApiResponse<>(update);
         return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
@@ -74,14 +72,15 @@ public class UserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Object>> deleteCandidate(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<Object>> deleteCandidateAndRecruiter(@PathVariable Long id) {
         userService.delete(id);
         ApiResponse<Object> response = new ApiResponse<>("User deleted successfully");
         return ResponseEntity.ok(response);
     }
 
+
     @DeleteMapping
-    public ResponseEntity<ApiResponse<Object>> deleteUser() {
+    public ResponseEntity<ApiResponse<Object>> deleteYourSelf() {
         userService.delete();
         ApiResponse<Object> response = new ApiResponse<>("User deleted successfully");
         return ResponseEntity.ok(response);
@@ -90,7 +89,7 @@ public class UserController {
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/recruiters/{id}")
     public ResponseEntity<ApiResponse<UserResponseDto>> updateRecruiter(@PathVariable Long id,
-                                                                        @Valid @RequestBody CreateUserDto registrationDto) {
+                                                                 @Valid @RequestBody CreateUserDto registrationDto) {
         UserResponseDto userResponseDto = userService.updateById(id, registrationDto);
         ApiResponse<UserResponseDto> apiResponse = new ApiResponse<>(userResponseDto);
         return ResponseEntity.status(HttpStatus.OK).body(apiResponse);

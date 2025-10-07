@@ -1,4 +1,5 @@
 package com.careerconnect.service;
+import com.careerconnect.dto.UpdateUserDto;
 import org.springframework.core.io.Resource;
 import com.careerconnect.dto.CreateUserDto;
 import com.careerconnect.dto.UserResponseDto;
@@ -13,7 +14,7 @@ import java.net.MalformedURLException;
 public interface UserService {
     UserResponseDto create(CreateUserDto createUserDto);
     String uploadProfilePicture(MultipartFile file, Long userId) throws IOException;
-    UserResponseDto update(CreateUserDto createUserDto);
+    UserResponseDto update(UpdateUserDto createUserDto);
     Page<UserResponseDto> getAllRecruiters(Pageable pageable);
     void delete(Long id);
     void delete();

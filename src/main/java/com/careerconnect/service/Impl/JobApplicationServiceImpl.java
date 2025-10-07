@@ -103,15 +103,17 @@ public class JobApplicationServiceImpl implements JobApplicationService {
             throw new AccessDeniedException("You are not allowed to update this application");
         }
         ApplicationStatus newStatus = ApplicationStatus.valueOf(status);
-        if (newStatus == ApplicationStatus.ACCEPTED) {
-            LocalDateTime oneMonthAgo = LocalDateTime.now().minusMonths(1);
-            boolean alreadyAccepted = historyRepository.findRecentStatus(applicationId, ApplicationStatus.ACCEPTED, oneMonthAgo)
-                    .isPresent();
 
-            if (alreadyAccepted) {
-                throw new BadCredentialsException("Candidate cannot be ACCEPTED more than once in a month for this job");
-            }
-        }
+//        if (newStatus == ApplicationStatus.ACCEPTED) {
+//            LocalDateTime oneMonthAgo = LocalDateTime.now().minusMonths(1);
+//            boolean alreadyAccepted = historyRepository.findRecentStatus(applicationId, ApplicationStatus.ACCEPTED, oneMonthAgo)
+//                    .isPresent();
+//
+//            if (alreadyAccepted) {
+//                throw new BadCredentialsException("Candidate cannot be ACCEPTED more than once in a month for this job");
+//            }
+//        }
+
         application.setStatus(newStatus);
 
         JobApplicationStatusHistory history = new JobApplicationStatusHistory();
