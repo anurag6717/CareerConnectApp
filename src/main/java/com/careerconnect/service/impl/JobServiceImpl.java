@@ -56,7 +56,7 @@ private final CacheService cacheService;
         Job job = jobRepository.findByIdAndIsActiveTrue(id)
                 .orElseThrow(() -> new EntityNotFoundException("Job not found"));
 
-        if (!recruiter.equals(job.getRecruiter())) {
+        if (!recruiter.getId().equals(job.getRecruiter().getId())) {
             throw new EntityNotFoundException("You cannot update others job");
         }
 

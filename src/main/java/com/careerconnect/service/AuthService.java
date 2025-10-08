@@ -1,9 +1,6 @@
 package com.careerconnect.service;
 
-import com.careerconnect.dto.CreateUserDto;
-import com.careerconnect.dto.LoginRequestDto;
-import com.careerconnect.dto.LoginResponseDto;
-import com.careerconnect.dto.VerifyOTP;
+import com.careerconnect.dto.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;

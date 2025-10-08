@@ -37,7 +37,6 @@ public class JwtUtils {
     public long getRefreshTokenExpiry() {
         return jwtRefreashExpirationInMs;
     }
-
     public String generateToken(TokenType tokenType, String subject, Map<String, ?> claims) {
         JwtConfig.TokenConfig tokenConfig = jwtConfig.getTokenConfigByType(tokenType);
         return Jwts

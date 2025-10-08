@@ -24,7 +24,8 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     @EntityGraph(attributePaths = {"job", "job.recruiter", "candidate"})
     List<JobApplication> findAllByJobIdAndIsActiveTrue(Long id);
 
-    Optional<JobApplication> findByJobIdAndCandidateIdAndIsActiveTrue(Long jobId, Long candidateId);
+    Optional<JobApplication> findTopByJobIdAndCandidateIdAndIsActiveTrueOrderByAppliedAtDesc(Long jobId, Long candidateId);
+
 
     @EntityGraph(attributePaths = {"job", "job.recruiter", "candidate"})
     Page<JobApplication> findAll(Pageable pageable);
@@ -36,4 +37,12 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
     @EntityGraph(attributePaths = {"job", "job.recruiter", "candidate"})
     @Query("SELECT ja FROM JobApplication ja WHERE ja.candidate.id = :candidateId AND ja.isActive = true ORDER BY ja.appliedAt DESC")
     Page<JobApplication> findByCandidateIdAndIsActiveTrueOrderByAppliedAtDesc(@Param("candidateId") Long candidateId, Pageable pageable);
+
+    @Query("SELECT ja FROM JobApplication ja " +
+            "JOIN FETCH ja.job j " +
+            "JOIN FETCH j.recruiter " +
+            "WHERE ja.id = :id")
+    Optional<JobApplication> findByIdWithJobAndRecruiter(@Param("id") Long id);
+
 }
+

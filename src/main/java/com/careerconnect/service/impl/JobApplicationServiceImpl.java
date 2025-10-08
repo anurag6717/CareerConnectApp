@@ -15,6 +15,7 @@ import com.careerconnect.security.services.UserDetailsImpl;
 import com.careerconnect.service.EmailService;
 import com.careerconnect.service.JobApplicationService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -25,6 +26,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @RequiredArgsConstructor
 @Service
@@ -35,38 +37,48 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     private final JobDataRepository jobRepository;
     private final JobApplicationRepository jobApplicationRepository;
 
-
     @Override
+    @Transactional
     public JobApplicationResponseDto applyForJob(Long jobId) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new EntityNotFoundException("Job not found"));
-        UserDetailsImpl principal = (UserDetailsImpl) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        UserDetailsImpl principal = (UserDetailsImpl) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+
         User candidate = userRepository.findById(principal.getId())
                 .orElseThrow(() -> new EntityNotFoundException("Candidate not found"));
 
-        if (jobApplicationRepository.findByJobIdAndCandidateIdAndIsActiveTrue(jobId, candidate.getId()).isPresent()) {
-            throw new BadCredentialsException("Already applied for this job");
+        Optional<JobApplication> lastApplicationOpt = jobApplicationRepository
+                .findTopByJobIdAndCandidateIdAndIsActiveTrueOrderByAppliedAtDesc(jobId, candidate.getId());
+
+        if (lastApplicationOpt.isPresent()) {
+            JobApplication lastApplication = lastApplicationOpt.get();
+            if (lastApplication.getStatus() != ApplicationStatus.REJECTED) {
+                throw new BadCredentialsException("You have already applied for this job");
+            }
         }
 
-        JobApplication application = new JobApplication();
-        application.setJob(job);
-        application.setCandidate(candidate);
-        application.setStatus(ApplicationStatus.APPLIED);
+        JobApplication newApplication = new JobApplication();
+        newApplication.setJob(job);
+        newApplication.setCandidate(candidate);
+        newApplication.setStatus(ApplicationStatus.APPLIED);
 
         JobApplicationStatusHistory history = new JobApplicationStatusHistory();
-        history.setJobApplication(application);
+        history.setJobApplication(newApplication);
         history.setStatus(ApplicationStatus.APPLIED);
         history.setChangedBy(candidate);
 
-        application.setStatusHistory(List.of(history));
+        newApplication.setStatusHistory(List.of(history));
 
-        JobApplication savedApplication = jobApplicationRepository.save(application);
-
+        JobApplication savedApplication = jobApplicationRepository.save(newApplication);
 
         emailService.sendApplicationEmails(candidate, job.getRecruiter(), job);
 
         return mapToJobApplicationResponseDto(savedApplication);
     }
+
+
 
     public JobApplicationResponseDto mapToJobApplicationResponseDto(JobApplication application) {
         JobApplicationResponseDto response = new JobApplicationResponseDto();
@@ -85,28 +97,35 @@ public class JobApplicationServiceImpl implements JobApplicationService {
                 .map(this::mapToJobApplicationResponseDto)
                 .getContent();
     }
-
     @Override
+    @Transactional
     public JobApplicationResponseDto updateApplicationStatus(Long applicationId, String status) {
-        JobApplication application = jobApplicationRepository.findById(applicationId)
+
+        JobApplication application = jobApplicationRepository.findByIdWithJobAndRecruiter(applicationId)
                 .orElseThrow(() -> new EntityNotFoundException("Application not found"));
 
         UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder.getContext()
                 .getAuthentication().getPrincipal();
         Long loggedInUserId = loggedInUser.getId();
 
+
         if (!application.getJob().getRecruiter().getId().equals(loggedInUserId)) {
             throw new AccessDeniedException("You are not allowed to update this application");
         }
-        ApplicationStatus newStatus = ApplicationStatus.valueOf(status);
+
+        ApplicationStatus newStatus = ApplicationStatus.valueOf(status.toUpperCase());
+
+        ApplicationStatus currentStatus = application.getStatus();
+        if (currentStatus == newStatus) {
+            throw new BadCredentialsException("This application is already " + currentStatus);
+        }
 
         application.setStatus(newStatus);
 
         JobApplicationStatusHistory history = new JobApplicationStatusHistory();
         history.setJobApplication(application);
-        history.setStatus(ApplicationStatus.valueOf(status));
+        history.setStatus(newStatus);
         history.setChangedBy(application.getJob().getRecruiter());
-
         application.getStatusHistory().add(history);
 
         JobApplication updatedApplication = jobApplicationRepository.save(application);
@@ -115,6 +134,7 @@ public class JobApplicationServiceImpl implements JobApplicationService {
 
         return mapToJobApplicationResponseDto(updatedApplication);
     }
+
 
     @Override
     public List<JobApplicationResponseDto> getRecruiterApplications(Pageable pageable) {

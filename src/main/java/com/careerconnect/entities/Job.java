@@ -27,7 +27,7 @@ public class Job implements Serializable{
     @Column(columnDefinition = "TEXT")
     private String description;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "recruiter_id", nullable = false)
     private User recruiter;
 

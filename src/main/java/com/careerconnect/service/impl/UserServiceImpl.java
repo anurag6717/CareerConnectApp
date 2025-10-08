@@ -21,6 +21,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -51,25 +54,34 @@ public class UserServiceImpl implements UserService {
     public UserResponseDto create(CreateUserDto createUserDto) {
         User user = modelMapper.map(createUserDto, User.class);
 
-        Optional<User> checkUser = userRepository.findByEmailIgnoreCaseAndIsActiveTrue(user.getEmail());
-        if (checkUser.isPresent()) {
+        if (userRepository.findByEmailIgnoreCaseAndIsActiveTrue(user.getEmail()).isPresent()) {
             throw new BadCredentialsException("Email already exists");
         }
-
         if (user.getPassword() != null) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
-
-        if (createUserDto.getRole() == null || createUserDto.getRole().isEmpty()) {
-            createUserDto.setRole(List.of(RoleType.CANDIDATE.name()));
+        boolean isAdmin = false;
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication != null && authentication.isAuthenticated()) {
+            isAdmin = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
         }
+        List<Role> rolesToAssign;
+        if (isAdmin && createUserDto.getRole() != null && !createUserDto.getRole().isEmpty()) {
 
-        List<Role> roles = roleRepository.findAllByNameInAndIsActiveTrue(createUserDto.getRole());
-        user.setUserRoles(roles);
-
+            rolesToAssign = roleRepository.findAllByNameInAndIsActiveTrue(createUserDto.getRole());
+        } else {
+            Role candidateRole = roleRepository
+                    .findByNameAndIsActiveTrue(RoleType.CANDIDATE)
+                    .orElseThrow(() -> new RuntimeException("Default role CANDIDATE not found"));
+            rolesToAssign = List.of(candidateRole);
+        }
+        user.setUserRoles(rolesToAssign);
         User userCreated = userRepository.save(user);
+
         return modelMapper.map(userCreated, UserResponseDto.class);
     }
+
 
     @Override
     public String uploadProfilePicture(MultipartFile file, Long userId) throws IOException {

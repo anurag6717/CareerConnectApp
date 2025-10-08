@@ -40,8 +40,6 @@ public class SecurityConfiguration {
             "/auth/verify-otp",
             "/auth/generate-otp",
             "/auth/signup",
-
-            // Swagger / OpenAPI
             "/swagger-ui.html",
             "/swagger-ui/**",
             "/v3/api-docs",

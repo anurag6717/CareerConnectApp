@@ -33,8 +33,8 @@ public class UserController {
     private final  ExportService exportService;
 
     @PreAuthorize("hasRole('ADMIN')")
-    @PostMapping("/recruiters")
-    public ResponseEntity<ApiResponse<UserResponseDto>> addRecruiter(
+    @PostMapping
+    public ResponseEntity<ApiResponse<UserResponseDto>> addUsers(
             @RequestBody @Valid CreateUserDto registrationDto) {
 
         UserResponseDto userResponseDto = userService.create(registrationDto);

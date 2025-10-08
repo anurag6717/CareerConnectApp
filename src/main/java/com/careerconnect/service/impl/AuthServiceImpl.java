@@ -158,6 +158,8 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmailIgnoreCase(verifyOTP.getEmail())
                 .orElseThrow(() -> new DataNotFoundException("User not found with email : " + verifyOTP.getEmail()));
 
+
+
         OtpAuthentication forgotPassword = otpAuthenticationRepository.findByOtpAndUserAndIsActiveTrue(verifyOTP.getOtp(), user)
                 .orElseThrow(() -> new DataNotFoundException("Invalid OTP"));
 
