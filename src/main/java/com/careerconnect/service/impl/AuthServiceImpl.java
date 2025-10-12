@@ -55,6 +55,12 @@ public class AuthServiceImpl implements AuthService {
         String refreshToken = jwtUtils.generateToken(TokenType.REFRESH_TOKEN, userResponseDto.getEmail(), Map.of("id", jti));
         String accessToken = jwtUtils.generateToken(TokenType.ACCESS_TOKEN, userResponseDto.getEmail(), Map.of("id", UUID.randomUUID()));
 
+        User user = userRepository.findByIdAndIsActiveTrue(userResponseDto.getId())
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
+
+        tokenStoreService.storeToken(user.getId().toString(), "ACCESS_TOKEN", accessToken, jwtUtils.getAccessTokenExpiry());
+        tokenStoreService.storeToken(user.getId().toString(), "REFRESH_TOKEN", refreshToken, jwtUtils.getRefreshTokenExpiry());
+
         LoginResponseDto loginResponseDto = new LoginResponseDto();
         loginResponseDto.setRefreshToken(refreshToken);
         loginResponseDto.setAccessToken(accessToken);

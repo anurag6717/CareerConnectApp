@@ -33,7 +33,6 @@ public class SecurityConfiguration {
     @Autowired
     private AuthEntryPointJwt authEntryPointJwt;
     private static final String[] PUBLIC_OPEN_ROUTES = {
-            // Auth endpoints
             "/auth/login",
             "/auth/logout",
             "/auth/token",
