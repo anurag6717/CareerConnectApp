@@ -38,11 +38,9 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 
     private List<GrantedAuthority> getUserAuthorities(User user) {
         List<GrantedAuthority> authorities = new ArrayList<>();
-        //Get user roles
         List<Role> userRoles = user.getUserRoles();
         for (Role role : userRoles) {
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getName().name()));
-            //Get each role permissions
             List<SimpleGrantedAuthority> rolePermissions = role.getRolePermissions().stream()
                     .map(eachPermission -> new SimpleGrantedAuthority(eachPermission.getName().name()))
                     .toList();

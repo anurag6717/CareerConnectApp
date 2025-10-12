@@ -33,7 +33,7 @@ public class AuthController {
 
         LoginResponseDto loginResponseDto = authService.signUp(createUserDto);
         ApiResponse<LoginResponseDto> apiResponse = new ApiResponse<>(loginResponseDto);
-        return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
+        return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
     }
 
     @PostMapping("/login")

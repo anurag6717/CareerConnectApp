@@ -27,7 +27,7 @@ private final JobService jobService;
     public ResponseEntity<ApiResponse<JobResponseDto>> postJob(@Valid @RequestBody JobRequestDto jobRequestDto) {
         JobResponseDto job = jobService.createJob(jobRequestDto);
         ApiResponse<JobResponseDto> apiResponse = new ApiResponse<>(job);
-        return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
+        return ResponseEntity.status(HttpStatus.CREATED).body(apiResponse);
     }
 
     @PreAuthorize("hasRole('RECRUITER')")

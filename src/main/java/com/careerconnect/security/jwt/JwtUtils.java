@@ -44,7 +44,7 @@ public class JwtUtils {
                 .subject(subject)
                 .claims(claims)
                 .issuedAt(new Date())
-                .expiration(new Date(new Date().getTime() + (tokenConfig.getExpiration() * 60 * 1000)))
+                .expiration(new Date(new Date().getTime() + tokenConfig.getExpiration()))
                 .signWith(getKey(tokenConfig.getSecret())
                 )
                 .compact();

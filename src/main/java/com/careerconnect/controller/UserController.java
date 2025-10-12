@@ -79,7 +79,7 @@ public class UserController {
     }
 
 
-    @DeleteMapping
+    @DeleteMapping("/me")
     public ResponseEntity<ApiResponse<Object>> deleteYourSelf() {
         userService.delete();
         ApiResponse<Object> response = new ApiResponse<>("User deleted successfully");

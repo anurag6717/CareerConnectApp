@@ -38,7 +38,7 @@ public class JobApplicationController {
     }
 
     @PreAuthorize("hasRole('ADMIN')")
-    @GetMapping("/AllApplications")
+    @GetMapping("/applications")
     public ResponseEntity<ApiResponse<List<JobApplicationResponseDto>>> getAllApplications(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
