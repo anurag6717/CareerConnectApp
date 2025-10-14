@@ -57,7 +57,6 @@ public class BulkUploadController {
         Pageable pageable = PageRequest.of(page, size);
         Page<BulkUploadResponseDto> uploads = bulkUploadService.getAllUploads(pageable);
 
-        // Extract only the data (list)
         List<BulkUploadResponseDto> uploadList = uploads.getContent();
 
         ApiResponse<List<BulkUploadResponseDto>> apiResponse = new ApiResponse<>(uploadList);

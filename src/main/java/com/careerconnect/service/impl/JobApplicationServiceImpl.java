@@ -99,14 +99,11 @@ public class JobApplicationServiceImpl implements JobApplicationService {
     }
     @Override
     @Transactional
-    public JobApplicationResponseDto updateApplicationStatus(Long applicationId, String status) {
+    public JobApplicationResponseDto updateApplicationStatus(Long applicationId, String status, Long loggedInUserId) {
 
         JobApplication application = jobApplicationRepository.findByIdWithJobAndRecruiter(applicationId)
                 .orElseThrow(() -> new EntityNotFoundException("Application not found"));
 
-        UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder.getContext()
-                .getAuthentication().getPrincipal();
-        Long loggedInUserId = loggedInUser.getId();
 
 
         if (!application.getJob().getRecruiter().getId().equals(loggedInUserId)) {

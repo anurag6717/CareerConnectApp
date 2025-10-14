@@ -7,7 +7,6 @@ import com.careerconnect.entities.User;
 import com.careerconnect.repositories.JobDataRepository;
 import com.careerconnect.repositories.UserRepository;
 import com.careerconnect.security.services.UserDetailsImpl;
-import com.careerconnect.service.CacheService;
 import com.careerconnect.service.JobService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -18,7 +17,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +24,6 @@ public class JobServiceImpl implements JobService {
 private final UserRepository userRepository;
 private final ModelMapper modelMapper;
 private final JobDataRepository jobRepository;
-private final CacheService cacheService;
 
     @Override
     public JobResponseDto createJob(JobRequestDto jobRequestDto) {
@@ -41,8 +38,6 @@ private final CacheService cacheService;
         Job savedJob = jobRepository.save(job);
 
         JobResponseDto jobDto = modelMapper.map(savedJob, JobResponseDto.class);
-
-        cacheService.setKey("job:" + savedJob.getId(), jobDto, 2, TimeUnit.HOURS);
 
         return jobDto;
     }
@@ -66,9 +61,6 @@ private final CacheService cacheService;
         Job savedJob = jobRepository.save(job);
 
         JobResponseDto jobDto = modelMapper.map(savedJob, JobResponseDto.class);
-
-        cacheService.setKey("job:" + savedJob.getId(), jobDto, 2, TimeUnit.HOURS);
-
         return jobDto;
     }
 
@@ -83,14 +75,9 @@ private final CacheService cacheService;
 
     @Override
     public JobResponseDto getJobById(Long jobId) {
-        JobResponseDto cachedJob = (JobResponseDto) cacheService.getKey("job:" + jobId);
-        if (cachedJob != null) {
-            return cachedJob;
-        }
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new EntityNotFoundException("Job not found"));
         JobResponseDto jobDto = modelMapper.map(job, JobResponseDto.class);
-        cacheService.setKey("job:" + jobId, jobDto, 2, TimeUnit.HOURS);
         return jobDto;
     }
 
@@ -104,7 +91,6 @@ private final CacheService cacheService;
         boolean isAdmin = recruiter.getUserRoles().stream().anyMatch(r -> r.getName().equals("ADMIN"));
         if (recruiter.equals(job.getRecruiter()) || isAdmin) {
             jobRepository.deActivate(jobId);
-            cacheService.deleteKey("job:" + jobId);
         } else {
             throw new IllegalArgumentException("You Don't Have Access to delete this Job!");
         }
@@ -118,5 +104,4 @@ private final CacheService cacheService;
                  .map(j -> modelMapper.map(j, JobResponseDto.class))
                  .toList();
     }
-
 }

@@ -195,7 +195,7 @@ public class UserServiceImpl implements UserService {
         if (user.getUserRoles().stream().noneMatch(r -> r.getName().equals("ADMIN"))) {
             userRepository.deActive(id);
         } else {
-            throw new IllegalArgumentException("You cannot have access to delete this user");
+            throw new IllegalArgumentException("You cannot have access to delete other admin");
         }
     }
 

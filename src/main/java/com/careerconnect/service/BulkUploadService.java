@@ -13,6 +13,4 @@ public interface BulkUploadService {
     Page<BulkUploadResponseDto> getAllUploads(Pageable pageable);
 
     byte[] downloadUploadFile(Long uploadId);
-
-
 }

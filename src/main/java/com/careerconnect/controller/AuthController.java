@@ -1,6 +1,4 @@
 package com.careerconnect.controller;
-
-
 import com.careerconnect.dto.*;
 import com.careerconnect.exception.ApiResponse;
 import com.careerconnect.security.jwt.JwtUtils;
@@ -25,7 +23,6 @@ public class AuthController {
 
     private final AuthService authService;
     private final TokenStoreService tokenStoreService;
-
 
     @PostMapping("/signup")
     public ResponseEntity<ApiResponse<LoginResponseDto>> signup(

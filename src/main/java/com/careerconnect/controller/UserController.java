@@ -62,7 +62,6 @@ public class UserController {
                     .body(resource);
         }
 
-
     @PutMapping
     public ResponseEntity<ApiResponse<UserResponseDto>> updateYourself(@Valid @RequestBody UpdateUserDto createUserDto) {
         UserResponseDto update = userService.update(createUserDto);
@@ -77,7 +76,6 @@ public class UserController {
         ApiResponse<Object> response = new ApiResponse<>("User deleted successfully");
         return ResponseEntity.ok(response);
     }
-
 
     @DeleteMapping("/me")
     public ResponseEntity<ApiResponse<Object>> deleteYourSelf() {
@@ -105,7 +103,7 @@ public class UserController {
             @RequestParam(defaultValue = "asc") String sortDir) {
 
         Sort sort = sortDir.equalsIgnoreCase("desc") ?
-                Sort.by(sortBy).descending() :
+                Sort.by(sortBy).descending():
                 Sort.by(sortBy).ascending();
         Pageable pageable = PageRequest.of(page, size, sort);
 

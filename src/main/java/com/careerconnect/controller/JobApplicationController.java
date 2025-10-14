@@ -3,6 +3,7 @@ package com.careerconnect.controller;
 import com.careerconnect.dto.ApplicationStatusDto;
 import com.careerconnect.dto.JobApplicationResponseDto;
 import com.careerconnect.exception.ApiResponse;
+import com.careerconnect.security.services.UserDetailsImpl;
 import com.careerconnect.service.ExportService;
 import com.careerconnect.service.JobApplicationService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -16,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.ByteArrayOutputStream;
@@ -51,7 +53,7 @@ public class JobApplicationController {
 
     @PreAuthorize("hasRole('RECRUITER')")
     @GetMapping("/candidates")
-    public ResponseEntity<ApiResponse<List<JobApplicationResponseDto>>> getApplications(
+    public ResponseEntity<ApiResponse<List<JobApplicationResponseDto>>> getRecruiterApplications(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             HttpServletRequest request) {
@@ -78,7 +80,10 @@ public class JobApplicationController {
             @PathVariable Long applicationId,
             @RequestBody @Valid ApplicationStatusDto statusDto) {
 
-        JobApplicationResponseDto updatedApplication = jobApplicationService.updateApplicationStatus(applicationId, statusDto.getStatus());
+        UserDetailsImpl loggedInUser = (UserDetailsImpl) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        Long loggedInUserId = loggedInUser.getId();
+        JobApplicationResponseDto updatedApplication = jobApplicationService.updateApplicationStatus(applicationId, statusDto.getStatus(),loggedInUserId);
         ApiResponse<JobApplicationResponseDto> response = new ApiResponse<>(updatedApplication);
         return ResponseEntity.ok(response);
     }
@@ -104,7 +109,7 @@ public class JobApplicationController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=job_applications_By_JobId.xlsx")
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .contentLength(outputStream.size())
                 .body(resource);
     }

@@ -11,5 +11,5 @@ public interface JobApplicationService {
     List<JobApplicationResponseDto> getAllApplications(Pageable pageable);
     List<JobApplicationResponseDto> getRecruiterApplications(Pageable pageable);
     List<JobApplicationResponseDto> getCandidateApplications(Pageable pageable);
-    JobApplicationResponseDto updateApplicationStatus(Long applicationId, String status);
+    JobApplicationResponseDto updateApplicationStatus(Long applicationId, String status, Long loggedInUserId);
 }

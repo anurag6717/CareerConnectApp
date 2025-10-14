@@ -70,8 +70,7 @@ private final JobService jobService;
     @GetMapping
     public ResponseEntity<ApiResponse<List<JobResponseDto>>> getMyJobs(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            HttpServletRequest request) {
+            @RequestParam(defaultValue = "10") int size) {
         Pageable pageable = PageRequest.of(page, size);
 
         List<JobResponseDto> jobsByRecruiter = jobService.getJobsByRecruiter(pageable);
