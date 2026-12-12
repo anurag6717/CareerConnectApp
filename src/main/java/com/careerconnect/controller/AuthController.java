@@ -60,6 +60,7 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Object>> verifyOtp(@Valid @RequestBody VerifyOTP verifyOTP) {
         authService.verifyOtp(verifyOTP);
 
+        
         ApiResponse<Object> response = new ApiResponse<>("Password updated successfully");
         return ResponseEntity.ok(response);
     }

@@ -83,14 +83,17 @@ private final JobDataRepository jobRepository;
 
     @Override
     @Transactional
-    public void deleteJob(Long jobId) {
+    public JobResponseDto deleteJob(Long jobId) {
         Job job = jobRepository.findById(jobId)
                 .orElseThrow(() -> new EntityNotFoundException("Job not found"));
         UserDetailsImpl user = (UserDetailsImpl) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         User recruiter = userRepository.findByIdAndIsActiveTrue(user.getId()).orElseThrow(() -> new EntityNotFoundException("User Not Found"));
         boolean isAdmin = recruiter.getUserRoles().stream().anyMatch(r -> r.getName().equals("ADMIN"));
         if (recruiter.equals(job.getRecruiter()) || isAdmin) {
-            jobRepository.deActivate(jobId);
+            job.setIsActive(false);
+            Job job2= jobRepository.save(job);
+            JobResponseDto jobDto = modelMapper.map(job2, JobResponseDto.class);
+            return jobDto;
         } else {
             throw new IllegalArgumentException("You Don't Have Access to delete this Job!");
         }

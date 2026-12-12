@@ -2,6 +2,7 @@ package com.careerconnect.controller;
 
 import com.careerconnect.dto.JobRequestDto;
 import com.careerconnect.dto.JobResponseDto;
+import com.careerconnect.entities.Job;
 import com.careerconnect.exception.ApiResponse;
 import com.careerconnect.service.JobService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -59,12 +60,16 @@ private final JobService jobService;
 
     @PreAuthorize("hasAnyRole('ADMIN','RECRUITER')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse<Void>> deleteJob(@PathVariable Long id) {
-        jobService.deleteJob(id);
+    public ResponseEntity<ApiResponse<JobResponseDto>> deleteJob(@PathVariable Long id) {
+        JobResponseDto deletedJob =  jobService.deleteJob(id);
 
-        ApiResponse<Void> apiResponse = new ApiResponse<>();
+        ApiResponse<JobResponseDto> apiResponse = new ApiResponse<>();
+        apiResponse.setData(deletedJob);
+
         return ResponseEntity.status(HttpStatus.OK).body(apiResponse);
+       // return ResponseEntity.ok(apiResponse);
     }
+
 
     @PreAuthorize("hasRole('RECRUITER')")
     @GetMapping

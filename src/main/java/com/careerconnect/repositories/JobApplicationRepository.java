@@ -26,8 +26,7 @@ public interface JobApplicationRepository extends JpaRepository<JobApplication, 
 
     Optional<JobApplication> findTopByJobIdAndCandidateIdAndIsActiveTrueOrderByAppliedAtDesc(Long jobId, Long candidateId);
 
-
-    @EntityGraph(attributePaths = {"job", "job.recruiter", "candidate"})
+     @EntityGraph(attributePaths = {"job", "job.recruiter", "candidate"})
     Page<JobApplication> findAll(Pageable pageable);
 
     @EntityGraph(attributePaths = {"job", "job.recruiter", "candidate"})

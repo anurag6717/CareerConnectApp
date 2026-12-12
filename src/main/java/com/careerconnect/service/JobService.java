@@ -2,6 +2,7 @@ package com.careerconnect.service;
 
 import com.careerconnect.dto.JobRequestDto;
 import com.careerconnect.dto.JobResponseDto;
+import com.careerconnect.entities.Job;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -17,7 +18,7 @@ public interface JobService {
 
     JobResponseDto getJobById(Long jobId);
 
-    void deleteJob(Long jobId);
+    JobResponseDto deleteJob(Long jobId);
 
     List<JobResponseDto> getJobsByRecruiter(Pageable pageable);
 }

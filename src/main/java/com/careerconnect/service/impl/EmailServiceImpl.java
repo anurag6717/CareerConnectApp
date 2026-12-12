@@ -48,13 +48,39 @@ public class EmailServiceImpl implements EmailService {
         String body;
         switch (status) {
             case "ACCEPTED":
-                subject = "🎉 Congratulations! You are Shortlisted";
-                body = String.format(
-                        "Hi %s,\n\n" +
-                                "Great news! Your application for the job '%s' has been SHORTLISTED by the recruiter.\n\n" +
-                                "The recruiter will contact you for the next steps soon.\n\n" +
-                                "Best wishes,\nThe Job Portal Team",
-                        candidate.getFirstName(), job.getTitle());
+                 subject = "Interview Invitation | Java Developer (Fresher) | Aquity Solutions India Pvt. Ltd.";
+
+                 body = String.format(
+                        "<p>Dear %s,</p>" +
+
+                                "<p>Greetings from <b>Aquity Solutions India Private Limited</b>.</p>" +
+
+                                "<p>Thank you for applying for the position of <b>Java Developer – Fresher</b>. " +
+                                "After reviewing your profile, we are pleased to invite you for an interview with our technical team.</p>" +
+
+                                "<p><b>Interview Details:</b></p>" +
+                                "<p>" +
+                                "<b>Position:</b> Java Developer (Fresher)<br>" +
+                                "<b>Date:</b> 13 March<br>" +
+                                "<b>Location:</b><br>" +
+                                "Aquity Solutions India Private Limited<br>" +
+                                "1st Floor, Unit No. 103, Reliable Plaza<br>" +
+                                "Plot No. K-10, Kalwa Industrial Area<br>" +
+                                "Village – Elthen, Airoli<br>" +
+                                "Navi Mumbai, Maharashtra" +
+                                "</p>" +
+
+                                "<p>Please report <b>15 minutes before</b> the scheduled interview time and carry a copy of your updated resume along with a valid ID proof.</p>" +
+
+                                "<p>If you have any questions or require further information, please feel free to contact us.</p>" +
+
+                                "<p>We look forward to meeting you and discussing your potential contribution to our organization.</p>" +
+
+                                "<p>Be  st Regards,<br>" +
+                                "<b>HR Team</b><br>" +
+                                "Aquity Solutions India Private Limited</p>",
+                        candidate.getFirstName()
+                );
                 break;
 
             case "REJECTED":
@@ -112,14 +138,37 @@ public class EmailServiceImpl implements EmailService {
 
         MailBody recruiterEmail = MailBody.builder()
                 .to(recruiter.getEmail())
-                .subject("📢 New Application Alert!")
+                .subject("\"Interview Invitation | Java Developer (Fresher) | Aquity Solutions India Pvt. Ltd.\"")
                 .body(String.format(
-                        "Hello %s,\n\n" +
-                                "You’ve received a new application for your job posting '%s'.\n" +
-                                "Candidate: %s %s\n\n" +
-                                "Please review the application at your earliest convenience and take the next steps.\n\n" +
-                                "Thanks,\nThe Job Portal Team",
-                        recruiter.getFirstName(), job.getTitle(), candidate.getFirstName(), candidate.getLastName()))
+                        "<p>Dear %s,</p>" +
+
+                                "<p>Greetings from <b>Aquity Solutions India Private Limited</b>.</p>" +
+
+                                "<p>Thank you for applying for the position of <b>Java Developer – Fresher</b>. " +
+                                "After reviewing your profile, we are pleased to invite you for an interview with our technical team.</p>" +
+
+                                "<p><b>Interview Details:</b></p>" +
+                                "<p>" +
+                                "<b>Position:</b> Java Developer (Fresher)<br>" +
+                                "<b>Date:</b> 13 March<br>" +
+                                "<b>Location:</b><br>" +
+                                "Aquity Solutions India Private Limited<br>" +
+                                "1st Floor, Unit No. 103, Reliable Plaza<br>" +
+                                "Plot No. K-10, Kalwa Industrial Area<br>" +
+                                "Village – Elthen, Airoli<br>" +
+                                "Navi Mumbai, Maharashtra" +
+                                "</p>" +
+
+                                "<p>Please report <b>15 minutes before</b> the scheduled interview time and carry a copy of your updated resume along with a valid ID proof.</p>" +
+
+                                "<p>If you have any questions or require further information, please feel free to contact us.</p>" +
+
+                                "<p>We look forward to meeting you and discussing your potential contribution to our organization.</p>" +
+
+                                "<p>Best Regards,<br>" +
+                                "<b>HR Team</b><br>" +
+                                "Aquity Solutions India Private Limited</p>",
+                        candidate.getFirstName()))
                 .build();
 
         sendSimpleMail(recruiterEmail);
